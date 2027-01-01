@@ -1,12 +1,12 @@
 # Agentic OS handoff
 
-## Current state (2026-10-21)
+## Current state (2027-01-01)
 
 `main` carries PR #88 (`ce2937d`: the T3 redesign, the 18-role roster, session
 features, CLI adapters and the AgenticOS rename) plus the two desktop fixes
 after it. Earlier dated sections of this file were history and live in Git.
 
-The `cleanup` branch, cut from `main` at `e26a975`, removes the rename's
+The `cleanup` work, merged on 2027-01-01, removes the rename's
 one-time migration layer (`src/legacy.js`, `src/legacy-boot.js`, the
 `scripts/rename/` codemod and every `KINGDOM_*`/`.kingdom` fallback),
 de-duplicates shared helpers, prunes stale docs, and re-does each screen to
@@ -24,6 +24,33 @@ Trap found doing it: a demo daemon started in this container picks up the
 container's own `claude` CLI and takes real orchestrator turns. Put stub
 `claude`/`codex`/`agy`/`opencode`/`cursor-agent` scripts first on `PATH`
 before seeding a team for screenshots.
+
+### Remote control (built 2026-10-21, merged 2027-01-01)
+
+Builds §1 of
+[plans/functionality/specs.md](plans/functionality/specs.md), whose "Decided"
+and "API (as built)" sections own the detail.
+
+- Settings → Remote control starts a second listener (`src/remote.js`) on
+  the machine's Tailscale address, so a phone can reach it from anywhere on
+  the user's tailnet. Each "on" mints an in-memory token, handed out once as
+  a link (`/remote#t=…`) and a QR code (`ui/qr.js`, vendored, no dependency).
+  Off, a new link, or a daemon exit kills the token. There's no idle timeout,
+  by the user's decision.
+- A token reaches Steer only: approvals and answers, run pause and resume,
+  run status, and the user↔orchestrator thread with messages to it. The
+  phone page `ui/remote.html` and `ui/remote.js` polls
+  `GET /api/remote/state` and never opens `/stream`. The older `--bind`
+  phone-approval path is unchanged.
+- **Held:** `test/t-remote.js` (pure gate and QR golden checks, plus a real
+  daemon: allowed and refused routes, re-mint, close). Real headless
+  Chromium: the Settings QR as rendered decodes back to the link (jsQR, run
+  from the scratchpad, not a repo dependency), the phone page at 390px has no
+  overflow and no button under 44px, it wipes the token from the address bar,
+  sends a message, and reports a replaced or closed link.
+  **Not held:** a real phone over a real tailnet, Electron, Windows, an
+  approval card on the phone page (no approval in the fixture), and the
+  user's acceptance.
 
 ### Desktop verification (2026-10-21, on `main`)
 
