@@ -13,11 +13,12 @@
  * Where the artifact's own values fail this app's rules the app's rule wins and
  * the number is recorded here. The canvas sets metadata in #737373, which is
  * 4.10:1 on --surface, under the 4.5:1 AA minimum; --faint is #8a8a8a, 5.63:1.
- * Its 26-32px chips and rows keep their look but sit inside 44px hit areas.
+ * Sizes are the canvas's own (the user's call, 2026-10-21): 32px rows and
+ * controls, 28px chips.
  *
  * This app's own discipline survives the swap unchanged: no literal colour
  * outside this block, every colour carries an -rgb channel twin, gold
- * identifies the orchestrator alone, 44px is enforced rather than suggested.
+ * identifies the orchestrator alone.
  *
  * Contrast computed 2026-10-21 (WCAG relative luminance) on --surface #0d0d0d,
  * the ground under the rail and every section, with the same pairing on --bg
@@ -138,7 +139,8 @@
   --space-6: 48px;
   --space-7: 64px;
   --space-8: 88px;
-  --tap-target-min: 44px;      /* enforced, not suggested */
+  --tap-target-min: 32px;      /* the canvas's row and control height */
+  --chip-h: 28px;              /* the canvas's chip and segmented-tab height */
   --t-xs: 12px;
   --t-sm: 13px;
   --t-md: 14px;
@@ -221,8 +223,8 @@ a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visibl
   min-width: 0;
   min-height: 0;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-3);
+  gap: var(--space-2);
+  padding: 12px 10px;
   border-right: 1px solid var(--line-soft);
   background: rgb(var(--surface-rgb) / var(--surface-alpha));
   overflow: hidden;
@@ -256,7 +258,7 @@ a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visibl
   min-width: 0;
   min-height: 0;
   overflow: auto;
-  padding: clamp(var(--space-4), 4vw, var(--space-6));
+  padding: 28px var(--space-4);
   scrollbar-width: thin;
   transition: opacity var(--view) var(--ease), transform var(--view) var(--ease);
 }
@@ -312,22 +314,19 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .goal-context { flex: 1; min-width: 0; overflow: hidden; color: var(--muted); font-size: var(--t-sm); text-overflow: ellipsis; white-space: nowrap; }
 
-/* The search chip is a 26px pill to the eye and a 44px target to the hand: the
- * header is 52px tall, so the hit area is the button, not its painted border. */
 .header-search { display: inline-flex; flex: none; min-width: var(--tap-target-min); min-height: var(--tap-target-min); align-items: center; justify-content: center; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: var(--t-xs); }
 
-/* The painted chip is 28px; the button around it is the 44px target. */
-.header-search-box { display: inline-flex; min-height: 28px; align-items: center; gap: var(--space-2); padding: 0 var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--raised); }
+.header-search-box { display: inline-flex; min-height: var(--chip-h); align-items: center; gap: var(--space-2); padding: 0 var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--raised); }
 
 .header-search-hint { color: var(--faint); font: 400 11px/1.6 var(--mono); }
 
 .header-search:hover .header-search-box { border-color: var(--faint); color: var(--text); }
 
-.mode-switcher { display: flex; flex: none; gap: var(--space-1); min-width: 0; padding: 2px; border: 1px solid var(--line-soft); border-radius: var(--radius-pill); background: var(--raised); }
+.mode-switcher { display: flex; flex: none; gap: 2px; min-width: 0; padding: 2px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--bg); }
 
-.mode-option { display: flex; align-items: center; min-width: 64px; min-height: var(--tap-target-min); padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-pill); background: transparent; color: var(--muted); text-align: left; transition: border-color var(--fast) var(--ease), background-color var(--fast) var(--ease), color var(--fast) var(--ease); }
+.mode-option { display: flex; align-items: center; min-height: var(--chip-h); padding: 0 var(--space-3); border: 1px solid transparent; border-radius: var(--radius-ctl); background: transparent; color: var(--muted); text-align: left; transition: border-color var(--fast) var(--ease), background-color var(--fast) var(--ease), color var(--fast) var(--ease); }
 
-.mode-option strong { color: var(--text); font-size: var(--t-sm); font-weight: 600; }
+.mode-option strong { color: inherit; font-size: var(--t-xs); font-weight: 500; }
 
 /* 2026-09-23: this is the same defect test/t-theme.js already banned under
  * a "small" tag selector — the mode switcher visibly dominating the header
@@ -342,13 +341,13 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .mode-option:hover { background: var(--hover); }
 
-.mode-option.selected { border-color: var(--line); background: var(--active); color: var(--text); }
+.mode-option.selected { border-color: transparent; background: var(--active); color: var(--text); }
 
 .mode-option.selected strong { color: var(--text); }
 
 .mode-option:disabled { cursor: wait; opacity: .6; }
 
-.muted, .header-meta, .note { color: var(--muted); }
+.muted, .note { color: var(--muted); }
 
 .note { margin: 0; }
 
@@ -388,11 +387,17 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .sidebar-empty { margin: 0; padding: var(--space-2); color: var(--faint); font-size: var(--t-xs); }
 
-.sidebar-footer { display: grid; flex-shrink: 0; gap: var(--space-2); margin-top: auto; padding-top: var(--space-3); border-top: 1px solid var(--line-soft); }
+.sidebar-footer { display: grid; flex-shrink: 0; gap: 2px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line-soft); }
 
-.sidebar-repo { display: flex; width: 100%; min-height: var(--tap-target-min); align-items: center; overflow: hidden; padding: var(--space-1) var(--space-2); border: 0; background: transparent; color: var(--muted); font-size: var(--t-sm); text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+/* Footer rows share the nav rows' geometry: icon, label, 32px, as the canvas's
+ * Usage and Settings rows. */
+.sidebar-repo { display: flex; width: 100%; min-height: var(--tap-target-min); align-items: center; gap: 10px; overflow: hidden; padding: 0 10px; border: 0; border-radius: var(--radius-ctl); background: transparent; color: var(--muted); font-size: var(--t-sm); text-align: left; white-space: nowrap; }
 
-.sidebar-repo:hover { color: var(--text); }
+.sidebar-footer-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+.sidebar-repo .icon, .sidebar-settings .icon, .sidebar-collapse .icon { flex: none; opacity: .72; }
+
+.sidebar-repo:hover { background: var(--hover); color: var(--text); }
 
 /* #41: the team-wide pause banner — degrades visibly instead of the team
    just going quiet with no reason on screen. Attention tone, the same token
@@ -404,13 +409,13 @@ body.sidebar-collapsed .app-identity { display: grid; }
 .sidebar-pause-resume:hover, .sidebar-pause-raise:hover { background: rgb(var(--tone-attention-rgb) / .16); }
 .sidebar-pause-resume:disabled, .sidebar-pause-raise:disabled { cursor: not-allowed; opacity: .5; }
 
-.button, .icon-button {
+.button {
   display: inline-flex;
   min-height: var(--tap-target-min);
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+  gap: 6px;
+  padding: 0 var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius-ctl);
   background: var(--raised);
@@ -421,7 +426,7 @@ body.sidebar-collapsed .app-identity { display: grid; }
   transition: border-color var(--fast) var(--ease), background-color var(--fast) var(--ease), color var(--fast) var(--ease), opacity var(--fast) var(--ease);
 }
 
-.button:hover, .icon-button:hover { border-color: var(--faint); background: var(--hover); }
+.button:hover { border-color: var(--faint); color: var(--text); }
 
 /* The primary action is the white fill, as in the canvas ("Review diff",
  * "Share", send). Everything else is the bordered chip above. */
@@ -435,11 +440,9 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .button.link:hover { border-color: transparent; background: transparent; color: var(--text); }
 
-.button.chip { min-height: var(--tap-target-min); padding: var(--space-1) var(--space-2); font-size: var(--t-xs); }
+.button.chip { min-height: var(--chip-h); padding: 0 10px; font-size: var(--t-xs); }
 
-.button:disabled, .icon-button:disabled { cursor: not-allowed; opacity: .5; }
-
-.icon-button { width: var(--tap-target-min); padding: var(--space-2); }
+.button:disabled { cursor: not-allowed; opacity: .5; }
 
 .field { display: grid; gap: var(--space-1); color: var(--muted); font-size: var(--t-sm); }
 
@@ -447,11 +450,27 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .field-value { flex: none; color: var(--text); font-size: var(--t-xs); }
 
-.field-check { grid-template-columns: 18px minmax(0, 1fr); align-items: center; column-gap: var(--space-2); }
+/* A toggle row, as the canvas's Settings draws it: label and description on
+ * the left, a switch on the right, rows divided by hairlines. */
+.field-check { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); padding: 12px 0; border-top: 1px solid var(--line-soft); }
 
-.field-check > input { grid-column: 1; grid-row: 1 / span 2; }
+.field-check > input { grid-column: 2; grid-row: 1 / span 2; }
 
-.field-check > .field-label, .field-check > small { grid-column: 2; }
+.field-check > .field-label, .field-check > small { grid-column: 1; }
+
+.field-check > .field-label { color: var(--text); font: 400 13.5px/1.4 var(--ui); letter-spacing: 0; text-transform: none; }
+
+.field-check > small { color: var(--faint); font-size: var(--t-xs); }
+
+/* Toggle rows sit flush, divided by their own hairlines, not the section gap. */
+.view-section:has(> .field-check), .settings-group:has(> .field-check) { row-gap: 0; }
+
+/* A lone action in a section keeps its own width, as the canvas's buttons do. */
+.view-section > .button { justify-self: start; }
+
+.view-section:has(> .field-check) > .button { margin-bottom: 12px; }
+
+.view-section:has(> .field-check) > h2 { margin-bottom: 12px; }
 
 .field input:not([type="checkbox"]):not([type="range"]), .field select, .field textarea, .task-manage-controls select {
   min-width: 0;
@@ -465,7 +484,13 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .field textarea { min-height: 100px; padding: var(--space-3); resize: vertical; }
 
-.field input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0; accent-color: var(--accent); }
+.field input[type="checkbox"] { position: relative; width: 36px; height: 20px; margin: 0; border-radius: var(--radius-pill); background: var(--line); cursor: pointer; appearance: none; transition: background-color var(--fast) var(--ease); }
+
+.field input[type="checkbox"]::after { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); content: ""; transition: left var(--fast) var(--ease); }
+
+.field input[type="checkbox"]:checked { background: var(--fill); }
+
+.field input[type="checkbox"]:checked::after { left: 18px; background: var(--fill-ink); }
 
 .field input[type="range"] { width: 100%; height: 24px; padding: 0; border: 0; border-radius: 0; background: transparent; accent-color: var(--accent); cursor: pointer; }
 
@@ -485,33 +510,40 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .run-embed > .view-page { max-width: none; margin: 0; }
 
-.question { display: grid; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--line-soft); border-radius: var(--radius-card); background: var(--raised); }
+.question { display: grid; gap: var(--space-2); padding: 0; border: 0; border-radius: 0; background: transparent; }
 
-.question label { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--bg); cursor: pointer; }
+.question label { display: flex; min-height: 36px; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--muted); font-size: var(--t-sm); cursor: pointer; }
 
-.question label:hover { border-color: var(--accent); }
+.question label:hover, .question label:has(input:checked) { border-color: var(--text); color: var(--text); }
 
-.question label input { flex: none; margin: 3px 0 0; accent-color: var(--accent); }
+.question label input { flex: none; margin: 0; accent-color: var(--fill); }
 
-.approval-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.approval-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
+
+/* A decision's actions are the canvas's chips, right-aligned under it. */
+.approval-actions .button, .approval-card .button-row .button, .approval-card > .button { min-height: var(--chip-h); padding: 0 10px; font-size: var(--t-xs); }
+
+.approval-card .button-row { justify-content: flex-end; }
+
+.approval-card > .button { justify-self: end; }
 
 .approval-title { font-weight: 650; }
 
 .approval-from, .approval-detail { color: var(--muted); }
 
-.question-block { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-ctl); }
+.question-block { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; border-radius: 0; }
 
-.question-block legend { padding: 0 var(--space-1); font-weight: 650; }
+.question-block legend { margin-bottom: var(--space-2); padding: 0; color: var(--text); font-size: var(--t-sm); font-weight: 400; }
 
 .question-text { color: var(--muted); }
 
-.question-option { display: grid; width: 100%; min-height: var(--tap-target-min); gap: 2px; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--raised); color: var(--text); text-align: left; }
+.question-option { display: grid; width: 100%; min-height: 36px; gap: 2px; padding: var(--space-2) 12px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--muted); font-size: var(--t-sm); text-align: left; }
 
-.question-option:hover, .question-option.selected { border-color: var(--accent); background: var(--surface); }
+.question-option:hover, .question-option.selected { border-color: var(--text); background: transparent; color: var(--text); }
 
 .question-option small { color: var(--muted); }
 
-.question-other { width: 100%; height: var(--tap-target-min); padding: 0 var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--raised); color: var(--text); }
+.question-other { width: 100%; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--text); }
 
 .message-attachment { display: inline-flex; max-width: 100%; margin: var(--space-1) var(--space-2) 0 0; overflow: hidden; color: var(--accent); font-size: var(--t-xs); text-overflow: ellipsis; white-space: nowrap; }
 
@@ -549,7 +581,7 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .sidebar-brand-repo { margin-left: auto; min-width: 0; overflow: hidden; color: var(--faint); font: 400 11px/1.4 var(--mono); text-overflow: ellipsis; }
 
-.sidebar-new { display: flex; width: 100%; min-width: 0; min-height: var(--tap-target-min); align-items: center; gap: var(--space-2); overflow: hidden; padding: 0 var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--raised); color: var(--text); font-size: var(--t-sm); font-weight: 500; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-new { display: flex; width: 100%; min-width: 0; min-height: var(--tap-target-min); align-items: center; gap: 10px; overflow: hidden; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--raised); color: var(--text); font-size: var(--t-sm); font-weight: 500; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
 
 .sidebar-new-hint { margin-left: auto; color: var(--faint); font: 400 11px/1.4 var(--mono); }
 
@@ -595,7 +627,7 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .sidebar-nav { flex-shrink: 0; }
 
-.sidebar-nav-button { display: flex; width: 100%; min-height: var(--tap-target-min); align-items: center; gap: var(--space-2); font-size: var(--t-sm); padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-ctl); background: transparent; color: var(--muted); text-align: left; transition: border-color var(--fast) var(--ease), background-color var(--fast) var(--ease), color var(--fast) var(--ease); }
+.sidebar-nav-button { display: flex; width: 100%; min-height: var(--tap-target-min); align-items: center; gap: 10px; font-size: var(--t-sm); padding: 0 10px; border: 1px solid transparent; border-radius: var(--radius-ctl); background: transparent; color: var(--muted); text-align: left; transition: border-color var(--fast) var(--ease), background-color var(--fast) var(--ease), color var(--fast) var(--ease); }
 
 .sidebar-nav-button .icon { flex: none; opacity: .72; }
 
@@ -657,7 +689,7 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .conversation-edit input { min-width: 0; flex: 1; border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--raised); color: var(--text); }
 
-.sidebar-settings, .sidebar-collapse { display: flex; min-height: var(--tap-target-min); align-items: center; padding: var(--space-1) var(--space-3); border: 0; border-radius: var(--radius-ctl); background: transparent; color: var(--muted); font-size: var(--t-sm); text-align: left; }
+.sidebar-settings, .sidebar-collapse { display: flex; min-height: var(--tap-target-min); align-items: center; gap: 10px; padding: 0 10px; border: 0; border-radius: var(--radius-ctl); background: transparent; color: var(--muted); font-size: var(--t-sm); text-align: left; }
 
 .sidebar-settings:hover, .sidebar-collapse:hover { background: var(--hover); color: var(--text); }
 
@@ -667,7 +699,7 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 
 
-.sidebar-spend { padding: 0 var(--space-2); color: var(--faint); font-size: var(--t-xs); }
+.sidebar-spend { padding: 0 10px 4px; color: var(--faint); font: 400 11px/1.6 var(--mono); }
 
 .sidebar-spend:empty { display: none; }
 
@@ -682,7 +714,7 @@ body.sidebar-collapsed .app-identity { display: grid; }
 /* Session / Diff / Tasks: the run's own pages, as chips beside its title. */
 .run-tabs { display: flex; flex: none; gap: var(--space-1); }
 
-.run-tab { min-height: var(--tap-target-min); padding: 0 var(--space-3); border-color: transparent; background: transparent; color: var(--muted); }
+.run-tab { min-height: var(--chip-h); padding: 0 10px; border-color: var(--line); background: var(--raised); color: var(--muted); font-size: var(--t-xs); }
 
 .run-tab[aria-pressed="true"] { border-color: var(--line); background: var(--active); color: var(--text); }
 
@@ -696,13 +728,17 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .thread-controls { display: flex; min-width: 0; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
 
-.thread-control { display: grid; min-width: 0; gap: 2px; color: var(--faint); font-size: var(--t-xs); }
+.thread-control { display: flex; min-width: 0; align-items: center; color: var(--faint); font-size: var(--t-xs); }
 
-.thread-control-label { padding-inline: var(--space-1); font: 500 11px/1.5 var(--ui); letter-spacing: .06em; text-transform: uppercase; }
+/* The canvas draws model and effort as quiet chips with no caption; the
+ * select's aria-label names it, the caption stays for assistive tech only. */
+.thread-control-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.thread-model, .thread-effort { width: 18ch; min-width: 0; max-width: 100%; height: var(--tap-target-min); padding: 0 var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--raised); color: var(--muted); }
+.thread-model, .thread-effort { width: auto; min-width: 0; max-width: 24ch; height: var(--chip-h); padding: 0 var(--space-2); border: 1px solid transparent; border-radius: var(--radius-ctl); background: transparent; color: var(--muted); font-size: var(--t-xs); }
 
-.thread-power { height: var(--tap-target-min); padding: 0 var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-ctl); background: transparent; color: var(--muted); }
+.thread-model:hover, .thread-effort:hover { border-color: var(--line); color: var(--text); }
+
+.thread-power { height: var(--chip-h); padding: 0 var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-ctl); background: transparent; color: var(--muted); }
 
 .thread-power:hover { border-color: var(--accent); color: var(--text); }
 
@@ -712,11 +748,11 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .thread-message.mine { justify-self: end; }
 
-.message-meta { padding: 0 var(--space-2); color: var(--faint); font: 500 11px/1.5 var(--ui); letter-spacing: .06em; text-transform: uppercase; }
+.message-meta { padding: 0; color: var(--faint); font: 400 var(--t-xs)/1.5 var(--ui); }
 
 .thread-message.mine .message-meta { text-align: right; }
 
-.message-body { padding: var(--space-3) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-card); overflow-wrap: anywhere; }
+.message-body { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-card); overflow-wrap: anywhere; line-height: 1.55; }
 
 .message-body > :first-child { margin-top: 0; }
 
@@ -732,7 +768,9 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .thread-message.mine .message-body { border-color: var(--line); background: var(--hover); color: var(--text); }
 
-.thread-message.theirs .message-body { background: var(--raised); }
+/* As in the canvas, only your own turns are bubbles; the team's replies are
+ * plain prose under their name. */
+.thread-message.theirs .message-body { padding: 0; border: 0; background: transparent; color: var(--text); line-height: 1.65; }
 
 .thread-message.failed .message-body { border-color: rgb(var(--danger-rgb) / .65); }
 
@@ -746,7 +784,7 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 /* The field is the card's first line and the buttons its second, as in the
  * canvas's composer; the card draws the border, so the field draws none. */
-.thread-input { order: -1; min-width: 0; min-height: var(--tap-target-min); max-height: 180px; flex: 1 1 100%; padding: var(--space-2) 0; border: 0; background: transparent; color: var(--text); resize: vertical; }
+.thread-input { order: -1; min-width: 0; min-height: var(--tap-target-min); max-height: 180px; flex: 1 1 100%; padding: var(--space-1) 0; border: 0; outline: none; background: transparent; color: var(--text); line-height: 1.5; resize: none; }
 
 .thread-send { margin-left: auto; }
 
@@ -755,7 +793,9 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .thread-send { border-color: var(--fill); background: var(--fill); color: var(--fill-ink); font-weight: 600; }
 
-.thread-attach:hover { border-color: var(--accent); }
+.thread-attach { min-height: var(--chip-h); padding: 0 10px; border-color: transparent; background: transparent; color: var(--muted); font-size: var(--t-xs); }
+
+.thread-attach:hover { border-color: var(--line); color: var(--text); }
 
 .thread-send:hover { background: var(--fill-hover); border-color: var(--fill-hover); }
 
@@ -807,11 +847,15 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .view-description { max-width: 60ch; margin: 0; color: var(--muted); font-size: var(--t-sm); }
 
-.view-section { display: grid; align-content: start; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--line-soft); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-card); }
+.view-section { display: grid; align-content: start; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--line-soft); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow-card); }
 
-.view-section h2 { margin: 0; font-family: var(--display); font-size: var(--t-sm); font-weight: 600; letter-spacing: -.01em; }
+.view-section h2 { margin: 0; font-family: var(--display); font-size: var(--t-sm); font-weight: 500; letter-spacing: -.01em; }
 
-.view-page h3, .view-page h4 { font-family: var(--display); font-weight: 600; letter-spacing: -.01em; }
+/* A section inside a section is a group, not a second box: the canvas never
+ * draws a card within a card. */
+.view-section .view-section { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+
+.view-page h3, .view-page h4 { font-family: var(--display); font-size: var(--t-sm); font-weight: 600; letter-spacing: -.01em; }
 
 .button-row, .search-row, .form-grid, .stats { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 
@@ -840,7 +884,7 @@ body.sidebar-collapsed .app-identity { display: grid; }
  * all three of its client sources, and that ordinary sans is what carries
  * everything else. Status badges are not in this family: the kit sets those
  * in its product sans, and they stay there. */
-.card-meta { color: var(--muted); font: 500 11px/1.5 var(--ui); letter-spacing: .06em; text-transform: uppercase; }
+.card-meta { color: var(--faint); font: 500 11px/1.5 var(--ui); letter-spacing: .06em; text-transform: uppercase; }
 
 .usage-dashboard { display: grid; align-content: start; gap: var(--space-4); }
 
@@ -934,21 +978,58 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .run-spend-members { max-width: 480px; }
 
-.agent-heading { display: flex; min-width: 0; align-items: flex-start; gap: var(--space-3); }
+/* Team, as the canvas draws it: a grid of compact cards for whoever is on the
+ * team, then one row of chips for everyone who could be added. */
+.agent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
 
-.agent-heading > div:last-child { min-width: 0; }
+.agent-grid .agent-card { gap: 12px; padding: var(--space-3); }
+
+.agent-initial { display: inline-flex; flex: none; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 8px; background: var(--active); color: var(--text); font-size: var(--t-sm); font-weight: 600; }
+
+.agent-state { color: var(--muted); font-size: var(--t-xs); }
+
+.agent-card.live .agent-state { color: var(--accent); }
+
+.agent-card.attention .agent-state { color: var(--tone-attention); }
+
+.agent-card .field-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.agent-available { display: grid; gap: 10px; }
+
+.agent-available h2 { margin: 0 2px; font-size: var(--t-sm); font-weight: 500; }
+
+.agent-bench { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+.team-summary { color: var(--faint); font-size: var(--t-xs); }
+
+.agent-heading { display: flex; min-width: 0; align-items: center; gap: 10px; }
+
+.agent-heading > div { min-width: 0; flex: 1; }
 
 .agent-heading h3, .agent-heading p { margin: 0; }
 
-.agent-heading h3 { font-size: var(--t-md); }
+.agent-heading h3 { font-size: 13.5px; font-weight: 500; }
 
 /* 16px, the product source's own card padding, against the section's 24px.
  * The spacing scale this system brings widens faster than the one it
  * replaces, so holding cards at --space-4 would have pushed every card in the
  * app from 16px of padding to 24px at once. */
-.approval-card, .agent-card, .home-card, .workflow-row, .activity-row, .message-row { display: grid; align-content: start; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--line-soft); border-radius: var(--radius-card); background: var(--raised); box-shadow: var(--shadow-card); }
+.approval-card, .agent-card, .home-card { display: grid; align-content: start; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--line-soft); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-card); }
 
-.approval-card.pending { border-color: rgb(var(--accent-rgb) / .55); }
+/* A template is one row: what it does on the left, its switch on the right. */
+.workflow-template { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); }
+
+.workflow-template h3 { font-size: var(--t-sm); font-weight: 500; }
+
+.workflow-template p { font-size: var(--t-xs); }
+
+/* Lists inside a section are rows divided by hairlines, as the canvas draws
+ * them, not a card per item. */
+.workflow-row, .activity-row, .message-row { display: grid; align-content: start; gap: var(--space-1); padding: 12px 0; border: 0; border-top: 1px solid var(--line-soft); border-radius: 0; background: transparent; }
+
+/* A pending decision is a plain card with a stronger hairline, as the canvas
+ * draws it; its kind badge, not the outline, carries the colour. */
+.approval-card.pending { border-color: var(--line); }
 
 .approval-card.resolved { opacity: .7; }
 
@@ -961,11 +1042,13 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .approval-status.settled { color: var(--ok); }
 
-.activity-row { border-left: 3px solid transparent; padding-left: calc(var(--space-3) - 2px); }
 
-.activity-row.live { border-left-color: var(--accent); }
-.activity-row.attention { border-left-color: var(--tone-attention); }
-.activity-row.settled { border-left-color: var(--ok); }
+
+/* A timeline row's tone shows in its meta line, as the canvas's rows carry
+ * status in text and a dot, never a coloured left border. */
+.activity-row.live .card-meta { color: var(--accent); }
+.activity-row.attention .card-meta { color: var(--tone-attention); }
+.activity-row.settled .card-meta { color: var(--ok); }
 
 .question-card, .question-options, .check-row { display: grid; gap: var(--space-2); }
 
@@ -1014,9 +1097,8 @@ body.sidebar-collapsed .app-identity { display: grid; }
  * colour signal for "how is this going", replacing what used to be a
  * different treatment (border colour here, text colour there, badge colour
  * elsewhere) per view. */
-.run-summary.live { border-color: rgb(var(--accent-rgb) / .65); }
-.run-summary.attention { border-color: rgb(var(--tone-attention-rgb) / .65); }
-.run-summary.settled { border-color: rgb(var(--ok-rgb) / .65); }
+/* The badge carries the run's tone; the panel stays a neutral hairline box,
+ * as every box in the canvas does. */
 
 .run-badge.live { background: rgb(var(--accent-rgb) / .12); color: var(--accent); }
 .run-badge.attention { background: rgb(var(--tone-attention-rgb) / .1); color: var(--tone-attention); }
@@ -1033,7 +1115,7 @@ body.sidebar-collapsed .app-identity { display: grid; }
    as a 200px hole beside a three-item list. */
 .run-grid { display: grid; align-items: start; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--space-3); margin-top: var(--space-3); }
 
-.run-grid .view-section { min-width: 0; padding: var(--space-3); }
+.run-grid .view-section { min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
 
 .run-item { display: flex; min-width: 0; align-items: baseline; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) 0 var(--space-2) var(--space-2); border-bottom: 1px solid var(--line); color: var(--muted); }
 
@@ -1055,7 +1137,7 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .run-review { grid-column: 1 / -1; }
 
-.run-review > .view-section { padding: var(--space-3); }
+.run-review > .view-section { padding: 0; }
 
 .review-comparison { display: flex; flex-wrap: wrap; gap: var(--space-3); color: var(--muted); font-size: var(--t-sm); }
 
@@ -1097,6 +1179,14 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .row-title { color: var(--text); font-weight: 500; }
 
+/* Inside a list row the title and detail sit on one line, as the canvas's
+ * Needs you rows, not the stacked label-over-text a bare .task-row gives. */
+.home-card > .task-row > .row-text { display: flex; }
+
+.home-card > .task-row .row-title { color: var(--text); font-size: var(--t-sm); font-weight: 500; }
+
+.home-card > .task-row .row-detail { font-weight: 400; }
+
 .row-detail { min-width: 0; overflow-wrap: anywhere; color: var(--muted); }
 
 /* The Runs table reads as the canvas draws it: sentence-case column heads, and
@@ -1116,7 +1206,9 @@ body.sidebar-collapsed .app-identity { display: grid; }
 .home-runs td:last-child { white-space: nowrap; }
 
 /* A list card is rows divided by hairlines, not boxes inside a box. */
-.home-card > .task-row { margin-top: 0; border: 0; border-top: 1px solid var(--line-soft); border-radius: 0; background: transparent; }
+.home-card > .task-row { justify-content: flex-start; min-height: 48px; margin-top: 0; padding: var(--space-2) 0; border: 0; border-top: 1px solid var(--line-soft); border-radius: 0; background: transparent; color: var(--text); font-weight: 500; }
+
+.home-needs { grid-column: 1 / -1; }
 
 .home-card > h2 + .task-row { border-top: 0; }
 
@@ -1134,15 +1226,11 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .mode-kicker { margin: 0; color: var(--accent); font: 500 11px/1.4 var(--ui); letter-spacing: .06em; text-transform: uppercase; }
 
-.home-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-
 .home-empty { grid-column: 1 / -1; margin: 0; padding: var(--space-3) 0; color: var(--faint); }
 
 .list-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 
-.task-row, .doctor-row, .quota { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--line-soft); border-radius: var(--radius-ctl); background: var(--raised); box-shadow: var(--shadow-small); }
-
-.task-row + .task-row, .doctor-row + .doctor-row, .quota + .quota { margin-top: var(--space-2); }
+.task-row, .doctor-row, .quota { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 12px; padding: var(--space-2) 0; border: 0; border-top: 1px solid var(--line-soft); border-radius: 0; background: transparent; box-shadow: var(--shadow-small); }
 
 .doctor-row > span:not(.status-dot) { flex: 1; overflow-wrap: anywhere; }
 
@@ -1156,11 +1244,13 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .task-new { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: var(--space-2) var(--space-3); }
 
-.task-manage-list { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+/* Task lists are the canvas's rows: hairline-divided, no card per task, no
+ * coloured left border; a row's tone shows in its meta line. */
+.task-manage-list { display: grid; gap: 0; margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 
-.task-manage { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--line-soft); border-radius: var(--radius-ctl); background: var(--raised); }
+.task-manage { display: flex; min-width: 0; min-height: 46px; align-items: center; justify-content: space-between; gap: 12px; padding: var(--space-2) 0; border: 0; border-top: 1px solid var(--line-soft); border-radius: 0; background: transparent; }
 
-.task-manage.attention { border-left: 3px solid var(--tone-attention); }
+.task-manage.attention .card-meta { color: var(--tone-attention); }
 
 .task-manage-text { display: grid; min-width: 0; gap: var(--space-1); }
 
@@ -1172,11 +1262,16 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .run-template-save { display: grid; gap: var(--space-2); margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line); }
 
-.inbox-item { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--line-soft); border-radius: var(--radius-ctl); background: var(--raised); }
+.inbox-item { display: flex; min-width: 0; min-height: 48px; align-items: center; justify-content: space-between; gap: 12px; padding: var(--space-2) 0; border: 0; border-top: 1px solid var(--line-soft); background: transparent; }
 
-.inbox-item.attention { border-left: 3px solid var(--tone-attention); }
+/* Status is a dot plus a label, as everywhere else; no coloured left border. */
+.inbox-item::before { flex: none; align-self: center; width: 7px; height: 7px; border: 1.5px solid var(--faint); border-radius: 50%; content: ""; }
 
-.inbox-item.live { border-left: 3px solid var(--accent); }
+.inbox-item.attention::before { border-color: var(--tone-attention); background: var(--tone-attention); }
+
+.inbox-item.live::before { border-color: var(--accent); background: var(--accent); }
+
+.inbox-item > :not(.button) { flex: 1; min-width: 0; }
 
 .inbox-item .button { flex: none; }
 
@@ -1186,11 +1281,11 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .my-task-check { display: flex; min-width: 0; min-height: var(--tap-target-min); align-items: center; gap: var(--space-3); cursor: pointer; }
 
-.my-task-check input { flex: none; width: 20px; height: 20px; accent-color: var(--accent); }
+.my-task-check input { flex: none; width: 16px; height: 16px; accent-color: var(--fill); }
 
 .my-task-notes { color: var(--muted); font-size: var(--t-sm); overflow-wrap: anywhere; }
 
-.task-manage.live { border-left: 3px solid var(--accent); }
+.task-manage.live .card-meta { color: var(--accent); }
 
 .task-manage.settled .task-manage-text strong { color: var(--muted); text-decoration: line-through; }
 
@@ -1255,13 +1350,25 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .vault-link:hover { color: var(--accent); }
 
-.settings-tabs { display: flex; flex-wrap: nowrap; gap: var(--space-1); max-width: 100%; padding-bottom: var(--space-1); overflow-x: auto; scrollbar-width: thin; }
+.settings-tabs { display: inline-flex; flex-wrap: nowrap; justify-self: start; gap: 2px; max-width: 100%; padding: 2px; overflow-x: auto; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--bg); scrollbar-width: thin; }
 
-.settings-tabs button { flex: 0 0 auto; min-height: var(--tap-target-min); padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-ctl); background: transparent; color: var(--muted); white-space: nowrap; }
+.settings-tabs button { flex: 0 0 auto; min-height: var(--chip-h); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-ctl); background: transparent; color: var(--muted); font-size: var(--t-xs); white-space: nowrap; }
 
-.settings-tabs button.selected { border-color: var(--line); background: var(--active); color: var(--text); }
+.settings-tabs button.selected { background: var(--active); color: var(--text); }
 
-.settings-tabs button:hover { background: var(--hover); color: var(--text); }
+.settings-tabs button:hover { color: var(--text); }
+
+/* Settings, as the canvas draws it: a column of sections on the left and the
+ * open section beside it. Under 900px it folds back to the segmented strip. */
+@media (min-width: 900px) {
+  .settings-shell { grid-template-columns: 180px minmax(0, 720px); justify-content: center; align-items: start; column-gap: var(--space-5); max-width: none; }
+
+  .settings-shell > .settings-tabs { position: sticky; top: 0; flex-direction: column; justify-self: stretch; gap: 2px; padding: 0; overflow: visible; border: 0; background: transparent; }
+
+  .settings-shell > .settings-tabs button { min-height: var(--tap-target-min); justify-content: flex-start; padding: 0 10px; font-size: var(--t-sm); text-align: left; }
+
+  .settings-shell > .settings-tabs button.selected { background: var(--hover); }
+}
 
 /* Tabbed pages (Inbox, Team, Knowledge) and the embedded Settings tabs mount a
  * view that was a page of its own; its heading would repeat the host's h1. */
@@ -1285,7 +1392,7 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
 .team-port { color: var(--muted); font-family: var(--mono); font-size: var(--t-xs); letter-spacing: .04em; text-transform: uppercase; }
 
-.settings-group legend { padding-inline: var(--space-1); color: var(--text); font-weight: 650; }
+.settings-group legend { padding-inline: var(--space-1); color: var(--text); font-size: var(--t-sm); font-weight: 500; }
 
 /* A card nested inside a panel: read directly on the Models & efficiency and
  * Notifications tabs, whose section() wraps one or more of the bordered
@@ -1429,7 +1536,9 @@ body.sidebar-collapsed .app-identity { display: grid; }
 
   .sidebar.collapsed .sidebar-new .icon { display: none; }
 
-  .sidebar.collapsed .sidebar-collapse { width: var(--tap-target-min); overflow: hidden; padding: 0; font-size: 0; }
+  .sidebar.collapsed .sidebar-collapse { width: var(--tap-target-min); justify-content: center; overflow: hidden; padding: 0; font-size: 0; }
+
+  .sidebar.collapsed .sidebar-collapse .icon { display: none; }
 
   .sidebar.collapsed .sidebar-collapse::before { content: "›"; font-size: 18px; line-height: 1; }
 }
@@ -1584,3 +1693,37 @@ body.sidebar-collapsed .app-identity { display: grid; }
   .run-layout { grid-template-columns: minmax(0, 1fr); }
   .run-inspector { position: static; }
 }
+
+/* Remote control. The phone page (ui/remote.html) is its own document, not
+ * the shell: one column, no rail, scrolls as a page. The Settings tab draws
+ * the link's QR code as an SVG; it stays on a light quiet zone because a
+ * scanner needs dark-on-light contrast whatever the theme. */
+body.remote-page { display: block; overflow: auto; }
+
+.remote-shell { padding: var(--space-4); }
+
+.remote-heading { display: grid; gap: var(--space-1); }
+
+.remote-heading h1 { color: var(--text); font-family: var(--display); font-size: 22px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+
+.remote-heading p { color: var(--muted); }
+
+.remote-status { display: flex; align-items: center; gap: var(--space-2); text-transform: capitalize; }
+
+.remote-objective { color: var(--muted); overflow-wrap: anywhere; }
+
+.remote-thread { display: grid; gap: var(--space-2); max-height: 50vh; overflow: auto; }
+
+.remote-message { display: grid; gap: var(--space-1); }
+
+.remote-message.from-user .message-body { background: var(--raised); }
+
+.remote-message .message-body { margin: 0; white-space: pre-wrap; }
+
+.remote-draft { width: 100%; min-height: 88px; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-ctl); background: var(--raised); color: var(--text); resize: vertical; }
+
+.remote-qr { width: 220px; max-width: 100%; height: auto; padding: var(--space-3); border-radius: var(--radius-ctl); background: var(--fill); }
+
+.remote-qr path { fill: var(--fill-ink); }
+
+.remote-link { font-family: var(--mono); font-size: var(--t-xs); overflow-wrap: anywhere; user-select: all; }

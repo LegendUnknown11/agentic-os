@@ -1,5 +1,5 @@
 import { state as storeState, subscribe, post as storePost, sameId } from './store.js';
-import { spendText, turnsText, tone } from './views/util.js';
+import { spendText, turnsText, tone, repoName } from './views/util.js';
 import { icon } from './icons.js';
 import { statusLabel } from './status.js';
 
@@ -66,10 +66,7 @@ export function displayStatus(member = {}) {
   return 'off';
 }
 
-function repoName(path) {
-  if (!path) return 'No repository';
-  return String(path).split(/[\\/]/).filter(Boolean).pop() || path;
-}
+const repoLabel = (path) => repoName(path) || 'No repository';
 
 function conversationTitle(c) {
   return c?.title || (c?.parent_id || c?.parentId ? 'Branch' : 'New chat');
@@ -166,15 +163,20 @@ export function mountSidebar(root, options = {}) {
   const repo = node('button', 'sidebar-repo');
   repo.type = 'button';
   repo.dataset.action = 'repo';
+  const repoText = node('span', 'sidebar-footer-label');
+  repo.append(icon('folder', 15), repoText);
   const spend = node('span', 'sidebar-spend');
-  const settings = node('button', 'sidebar-settings', 'Settings');
+  const settings = node('button', 'sidebar-settings');
   settings.type = 'button';
   settings.dataset.action = 'settings';
+  settings.append(icon('system', 15), node('span', 'sidebar-footer-label', 'Settings'));
   footer.append(pauseBanner, repo, spend, settings);
 
-  const collapse = node('button', 'sidebar-collapse', 'Collapse');
+  const collapse = node('button', 'sidebar-collapse');
   collapse.type = 'button';
   collapse.dataset.action = 'collapse';
+  const collapseText = node('span', 'sidebar-footer-label', 'Collapse');
+  collapse.append(icon('prev', 15), collapseText);
   footer.append(collapse);
   // Everything that can outgrow the rail's own height scrolls together as
   // one region, so the header and footer are never the thing the browser
@@ -190,7 +192,7 @@ export function mountSidebar(root, options = {}) {
 
   function renderConversations() {
     conversationList.textContent = '';
-    conversationsRepo.textContent = repoName(currentState.repo ?? currentState.repository);
+    conversationsRepo.textContent = repoLabel(currentState.repo ?? currentState.repository);
     conversationsBranch.textContent = currentState.base ?? '';
     const active = activeConversationOf(currentState);
     const rows = conversationsOf(currentState);
@@ -287,8 +289,8 @@ export function mountSidebar(root, options = {}) {
 
   function renderFooter() {
     const path = currentState.repo ?? currentState.repository;
-    repo.textContent = repoName(path);
-    brandRepo.textContent = repoName(path);
+    repoText.textContent = repoLabel(path);
+    brandRepo.textContent = repoLabel(path);
     repo.dataset.tip = path || 'Attach a repository';
     const money = spendText(currentState.spend);
     const turns = turnsText(currentState.spend);
@@ -312,7 +314,7 @@ export function mountSidebar(root, options = {}) {
     const collapsed = Boolean(currentState.prefs?.sidebarCollapsed);
     root.classList.toggle('collapsed', collapsed);
     document.body.classList.toggle('sidebar-collapsed', collapsed);
-    collapse.textContent = collapsed ? 'Expand' : 'Collapse';
+    collapseText.textContent = collapsed ? 'Expand' : 'Collapse';
     collapse.dataset.tip = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
     collapse.setAttribute('aria-expanded', String(!collapsed));
   }

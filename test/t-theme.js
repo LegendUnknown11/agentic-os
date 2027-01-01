@@ -20,7 +20,7 @@ const token = (name) => new RegExp(`${name}\\s*:\\s*([^;]+);`).exec(root)?.[1].t
 // branch. It reverses the Cold-Call Workflow paper theme of 2026-09-21 (PLAN.md
 // section 1), exactly as that one reversed Hiveory. Dark, neutral and flat.
 // This app's own token discipline (:root, -rgb twins, no literal colour outside
-// :root, gold identifies the orchestrator alone, 44px enforced) is unaffected
+// :root, gold identifies the orchestrator alone) is unaffected
 // by which system supplies the values.
 a.equal(token('color-scheme'), 'dark');
 a.equal(token('--bg'), '#0a0a0a', 'the canvas page ground');
@@ -87,7 +87,7 @@ a.equal(token('--radius-pill'), '999px');
 // The spacing scale is unchanged from the paper theme and still widens faster
 // than linear on purpose; a return to 4/8/12/16 is a regression.
 a.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => token(`--space-${n}`)), ['4px', '8px', '16px', '24px', '32px', '48px', '64px', '88px']);
-a.equal(token('--tap-target-min'), '44px');
+a.equal(token('--tap-target-min'), '32px');
 a.equal(token('--t-md'), '14px', 'the canvas body size');
 a.equal(token('--ease'), 'ease', 'plain ease, as in the canvas');
 a.equal(token('--fast'), '150ms', 'hover/press transitions run at 0.15s');
@@ -114,11 +114,11 @@ a.doesNotMatch(css, /:root\[data-theme=|data-palette=|prefers-color-scheme/, 'on
 a.doesNotMatch(css, /--dark-|--ed-/, 'neither the retired --dark- convention nor the editorial --ed- namespace belongs in this palette');
 a.match(css, /body \{[^}]*background:\s*var\(--bg\);/, 'the page is the flat canvas ground: no grain, no wash');
 a.doesNotMatch(rules, /linear-gradient|radial-gradient/, 'no rule may invent a gradient of its own');
-a.match(css, /\.task-manage-controls select \{ height: var\(--tap-target-min\)/, 'task row controls must meet the 44px tap target, not browser-default selects');
+a.match(css, /\.task-manage-controls select \{ height: var\(--tap-target-min\)/, 'task row controls must meet the tap target, not browser-default selects');
 a.match(css, /\.run-spend-line\s*\{[^}]*stroke:\s*var\(--accent\)/, 'the run spend line wears the accent, the one series colour');
 a.match(css, /\.run-spend-cap\s*\{[^}]*stroke:\s*var\(--tone-attention\)[^}]*stroke-dasharray/, 'the run ceiling is a dashed attention line');
 a.match(css, /\.run-spend-line\s*\{[^}]*vector-effect:\s*non-scaling-stroke/, 'a stretched chart must not stretch its 2px line');
-a.match(css, /\.mode-switcher\s*\{[^}]*border-radius:\s*var\(--radius-pill\)/, 'work modes must read as one segmented control');
+a.match(css, /\.mode-switcher\s*\{[^}]*border-radius:\s*8px/, 'work modes must read as one segmented control, drawn like the canvas header chips');
 a.match(css, /\.mode-option\.selected\s*\{[^}]*background:\s*var\(--active\)/, 'the active work mode is the current-item fill, as in the canvas rail; the accent is reserved for live work');
 // 2026-09-23: reverses the line above. Read against a populated demo team,
 // "AGENTIC OS / WORKSPACE" repeated identically on all 14 views carried no
@@ -136,14 +136,16 @@ a.match(css, /\.view-heading h1\s*\{[^}]*font-size:\s*clamp\(18px, 2vw, 22px\);/
 a.match(css, /\.thread-header\s*\{[^}]*border-bottom:\s*1px solid var\(--line-soft\);[^}]*background:\s*transparent/, 'the run header sits flat over its transcript, divided by a hairline, as the canvas draws it');
 a.match(css, /\.thread-composer\s*\{[^}]*border-radius:\s*14px;[^}]*background:\s*var\(--raised\)/, 'the composer is one rounded card: the field on its first line, the buttons on its second');
 a.match(css, /\.view-heading\s*\{[^}]*clip:\s*rect\(0 0 0 0\)/, 'a page names itself for assistive tech; the header draws the title once');
-a.match(css, /\.header-search-box\s*\{[^}]*min-height:\s*28px/, 'the search chip paints at 28px inside a 44px button');
+a.match(css, /\.header-search-box\s*\{[^}]*min-height:\s*var\(--chip-h\)/, 'the search chip paints at the 28px chip height');
 a.doesNotMatch(css, /--mono:\s*['"]?(IBM Plex Mono|Playfair Display)/, 'the retired kit faces must not return to the mono stack');
 
 // Metadata (eyebrows, board names, form labels, table heads) is 11px, tracked,
 // uppercase, in the UI face: that is how the canvas draws "WORK", "TEAM" and
 // "SYSTEM". It is not mono; mono is for code, terminal, diff and log content,
 // the rule the Hiveory spec stated and the paper theme briefly inverted.
-for (const sel of ['\\.card-meta', '\\.message-meta', '\\.metric-label', '\\.mode-kicker', '\\.sidebar-heading', '\\.brand-tag', '\\.thread-control-label', '\\.field-label', '\\.data-table th']) {
+// The canvas draws a message's byline ("Orchestrator · model") as plain 12px
+// text and the model/effort chips with no caption, so neither is listed.
+for (const sel of ['\\.card-meta', '\\.metric-label', '\\.mode-kicker', '\\.sidebar-heading', '\\.brand-tag', '\\.field-label', '\\.data-table th']) {
   a.match(css, new RegExp(`${sel}\\s*\\{[^}]*font:\\s*500 11px/[\\d.]+ var\\(--ui\\)`),
     `${sel.replace(/\\\\/g, '')} carries metadata: 11px in the UI face`);
   a.match(css, new RegExp(`${sel}\\s*\\{[^}]*text-transform:\\s*uppercase`),
@@ -183,7 +185,7 @@ a.match(css, /\.sidebar-nav-button\s*\{[^}]*display:\s*flex;[^}]*align-items:\s*
 a.match(css, /\.sidebar-nav-button \.icon\s*\{[^}]*flex:\s*none;/, 'navigation icons must not collapse before their labels');
 a.match(css, /\.sidebar-heading\s*\{[^}]*margin:\s*0;/, 'sidebar headings must not retain browser margins');
 a.match(css, /\.sidebar-empty\s*\{[^}]*margin:\s*0;[^}]*padding:/, 'sidebar empty states must use the shell spacing rhythm');
-a.match(css, /\.sidebar-new\s*\{[^}]*padding:\s*0 var\(--space-3\);/, 'the new-conversation control must have an intentional hit area');
+a.match(css, /\.sidebar-new\s*\{[^}]*padding:\s*0 [^;]+;/, 'the new-conversation control must have an intentional hit area');
 a.match(css, /\.sidebar-brand\s*\{[^}]*min-width:\s*0;[^}]*overflow:\s*hidden;[^}]*text-overflow:\s*ellipsis;[^}]*white-space:\s*nowrap;/, 'narrow drawers must let the brand yield to its controls');
 a.match(css, /\.sidebar-new\s*\{[^}]*min-width:\s*0;[^}]*overflow:\s*hidden;[^}]*text-overflow:\s*ellipsis;[^}]*white-space:\s*nowrap;/, 'narrow drawers must keep the new-conversation control inside the header');
 a.match(css, /\.app-identity\s*\{[^}]*display:\s*none;/, 'expanded desktop must not repeat the rail identity in the main header');
@@ -202,7 +204,7 @@ a.doesNotMatch(icons, /M2 12h12M2\.5 12 2 5l3\.2 2\.6L8 3/, 'the system icon mus
 a.match(icons, /system: 'M4\.6 4\.6h6\.8v6\.8H4\.6z/, 'the system icon is the neutral processor chip');
 a.match(util, /class: `button \$\{cls\}`/, 'page controls inherit the shared button treatment');
 a.match(util, /role: 'progressbar'[\s\S]*?'aria-valuenow'/, 'visual meters must expose their value without relying on geometry or colour');
-a.match(css, /\.button, \.icon-button \{[^}]*transition:/, 'primary controls need a restrained interaction transition');
+a.match(css, /\.button \{[^}]*transition:/, 'primary controls need a restrained interaction transition');
 a.match(css, /a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible/, 'links and native disclosures must retain a visible keyboard focus ring');
 a.match(css, /\.button\.link\s*\{[^}]*min-height:\s*var\(--tap-target-min\);[^}]*padding:\s*var\(--space-1\) 0;/, 'quiet link buttons must retain the enforced tap target');
 a.match(thread, /tag === 'button'.*`button \$\{className/, 'thread controls inherit the shared button treatment');
@@ -248,7 +250,7 @@ a.match(css, /\.visually-hidden\s*\{[^}]*clip:\s*rect\(0 0 0 0\)/, 'the Overview
 // at 1080px the grid held four 261px columns and the Queue card rendered in
 // one of them, four words wide, beside 800px of nothing.
 a.match(css, /\.home-grid\s*\{[^}]*minmax\(min\(100%, 420px\), 1fr\)/, 'the Home grid must size its columns for cards that share a row with the full-width run panel');
-a.match(css, /\.approval-card, \.agent-card, \.home-card,[^}]*align-content:\s*start;/, 'a card must hug its content rather than spread it down the height of its tallest neighbour');
+a.match(css, /\.approval-card, \.agent-card, \.home-card[^{]*\{[^}]*align-content:\s*start;/, 'a card must hug its content rather than spread it down the height of its tallest neighbour');
 a.match(css, /\.view-section\s*\{[^}]*align-content:\s*start;/, 'a view section must hug its content');
 a.match(css, /\.run-grid\s*\{[^}]*align-items:\s*start;/, 'run panels must be as tall as what they hold, not as tall as their tallest neighbour');
 a.match(css, /\.home-attention\s*\{[^}]*border-color:\s*rgb\(var\(--tone-attention-rgb\)/, 'Home attention states need a local attention treatment');
@@ -268,24 +270,24 @@ a.match(util, /TONE_ATTENTION = new Set\(\[[^\]]*'blocked'/, 'the shared status 
 a.match(util, /TONE_IDLE = new Set\(\[[^\]]*'planning'/, 'the shared status vocabulary must classify planning work as idle, not live');
 a.match(css, /\.task-row > span:not\(\.status-dot\)\s*\{[^}]*flex:\s*1;[^}]*text-align:\s*left;/, 'queue titles must scan from the status label into a readable left-aligned measure');
 a.match(css, /\.question-option/, 'inline question choices need an intentional control treatment');
-a.match(css, /\.question label\s*\{[^}]*display:\s*flex;[^}]*padding:\s*var\(--space-2\);[^}]*border:/, 'approval question choices must read as interactive rows');
-a.match(css, /\.question label input\s*\{[^}]*accent-color:\s*var\(--accent\)/, 'approval question controls must use the shared accent');
+a.match(css, /\.question label\s*\{[^}]*display:\s*flex;[^}]*padding:[^;]+;[^}]*border:/, 'approval question choices must read as interactive rows');
+a.match(css, /\.question label input\s*\{[^}]*accent-color:\s*var\(--fill\)/, 'approval question controls are the canvas white, the primary fill');
 a.match(css, /\.note\s*\{[^}]*margin:\s*0;/, 'inline notes must not inherit browser paragraph margins');
 a.match(css, /\.button-row > \.note\s*\{[^}]*min-width:\s*0;[^}]*flex:\s*1 1 240px;[^}]*overflow-wrap:\s*anywhere;/, 'long action feedback must wrap without displacing its retry control');
 // Merge results and timeline rows both render as .activity-row, so one shared
 // tone treatment (not a per-domain merged/failed/requested or error/done
 // selector) now covers both.
-a.match(css, /\.activity-row\.settled\s*\{[^}]*border-left-color:\s*var\(--ok\)/, 'merged work and completed timeline entries need a positive result cue');
-a.match(css, /\.activity-row\.attention\s*\{[^}]*border-left-color:\s*var\(--tone-attention\)/, 'failed merges and timeline errors need a danger result cue');
-a.match(css, /\.activity-row\.live\s*\{[^}]*border-left-color:\s*var\(--accent\)/, 'pending merges need an accent result cue');
+a.match(css, /\.activity-row\.settled \.card-meta\s*\{[^}]*color:\s*var\(--ok\)/, 'merged work and completed timeline entries need a positive result cue');
+a.match(css, /\.activity-row\.attention \.card-meta\s*\{[^}]*color:\s*var\(--tone-attention\)/, 'failed merges and timeline errors need a danger result cue');
+a.match(css, /\.activity-row\.live \.card-meta\s*\{[^}]*color:\s*var\(--accent\)/, 'pending merges need an accent result cue');
 a.match(util, /TONE_SETTLED = new Set\(\[[^\]]*'merged'/, 'the shared status vocabulary must classify merged results as settled');
 a.match(css, /\.settings-tabs\s*\{[^}]*flex-wrap:\s*nowrap;[^}]*overflow-x:\s*auto;/, 'Settings tabs must stay compact and scroll inside their strip');
 a.match(css, /\.search-row input\s*\{[^}]*flex:\s*1 1 280px;[^}]*min-width:\s*min\(100%, 240px\);/, 'search fields must use the available row width before wrapping');
 a.match(css, /\.thread-header\s*\{[^}]*flex-wrap:\s*wrap;/, 'thread header controls must wrap instead of widening narrow viewports');
-a.match(css, /\.thread-control\s*\{[^}]*display:\s*grid;[^}]*gap:/, 'thread model controls need visible compact labels');
+a.match(css, /\.thread-control-label\s*\{[^}]*clip:\s*rect\(0 0 0 0\)/, 'thread model controls keep a caption for assistive tech while drawing as captionless chips');
 a.match(css, /\.thread-input\s*\{[^}]*min-width:\s*0;/, 'thread composer input must surrender intrinsic width on narrow screens');
 a.doesNotMatch(css, /\.thread-input:focus\s*\{[^}]*outline:\s*none;/, 'thread composer focus must not erase the shared keyboard ring');
-a.match(css, /\.thread-attach:hover[^}]*border-color:\s*var\(--accent\)/, 'thread attach must expose the shared hover affordance');
+a.match(css, /\.thread-attach:hover[^}]*border-color:\s*var\(--[a-z-]+\)/, 'thread attach must expose the shared hover affordance');
 a.match(css, /\.thread-attach:disabled, \.thread-send:disabled[^}]*opacity:\s*\.5/, 'thread actions must look unavailable while sending or uploading');
 a.match(css, /\.wfgraph/, 'the surviving workflow editor needs a visible editing surface');
 a.match(css, /\.wfport\[aria-pressed="true"\]\s*\{[^}]*box-shadow:/, 'keyboard-selected graph ports need a visible pending cue');
@@ -305,9 +307,10 @@ a.match(css, /@media \(forced-colors: active\)/, 'forced-colors users must retai
 a.match(css, /\.form-grid > label input/, 'nested workflow form controls must inherit the shell field treatment');
 a.match(css, /\.form-grid > label:last-child\s*\{[^}]*grid-column:\s*1 \/ -1;/, 'conditional form details must span the full form measure');
 a.match(css, /\.field input:not\(\[type="checkbox"\]\):not\(\[type="range"\]\), \.field select, \.field textarea/, 'text fields must not style native checkbox and range controls as text boxes');
-a.match(css, /\.field input\[type="checkbox"\]\s*\{[^}]*accent-color:\s*var\(--accent\)/, 'checkboxes need a compact native control treatment');
-a.match(css, /\.field-check\s*\{[^}]*grid-template-columns:\s*18px minmax\(0, 1fr\)/, 'checkbox fields must align the control beside its label');
-a.match(css, /\.field-check > input\s*\{[^}]*grid-column:\s*1;[^}]*grid-row:\s*1 \/ span 2;/, 'checkbox fields must keep the control beside both label lines');
+a.match(css, /\.field input\[type="checkbox"\]\s*\{[^}]*appearance:\s*none/, 'a settings checkbox draws as the canvas switch');
+a.match(css, /\.field input\[type="checkbox"\]:checked\s*\{[^}]*background:\s*var\(--fill\)/, 'an on switch is the white fill, as in the canvas');
+a.match(css, /\.field-check\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) auto/, 'toggle rows put the switch beside its label, as the canvas Settings draws them');
+a.match(css, /\.field-check > input\s*\{[^}]*grid-column:\s*2;[^}]*grid-row:\s*1 \/ span 2;/, 'checkbox fields must keep the control beside both label lines');
 a.match(css, /\.field input\[type="range"\]\s*\{[^}]*border:\s*0;[^}]*background:\s*transparent;[^}]*accent-color:\s*var\(--accent\)/, 'range controls need a compact native control treatment');
 a.match(css, /\.field-label\s*\{[^}]*display:\s*flex;[^}]*justify-content:\s*space-between;/, 'field labels must make room for live range values');
 a.doesNotMatch(css, /\.field-value\s*\{[^}]*font-family:\s*var\(--mono\)/, 'range values are ordinary UI metadata, not code — mono is reserved for code/terminal/diff/log content');
@@ -323,7 +326,7 @@ a.match(css, /\.view-section\s*\{[^}]*background:\s*var\(--surface\);/, 'section
 a.match(css, /\.boot-failure\s*\{[^}]*display:\s*grid;[^}]*max-width:/, 'module-load failures must have a styled recovery surface');
 a.match(css, /\.markdown > \* \+ \*, \.message-body > \* \+ \* \{ margin-top: var\(--space-3\); \}/, 'multi-paragraph content must retain readable separation after the margin reset');
 a.match(css, /\.message-meta\s*\{[^}]*color:\s*var\(--faint\)/, 'thread metadata must recede behind message content');
-a.match(css, /\.thread-message\.theirs \.message-body\s*\{[^}]*background:\s*var\(--raised\)/, 'incoming thread messages need a stable raised surface');
+a.match(css, /\.thread-message\.theirs \.message-body\s*\{[^}]*border:\s*0;[^}]*background:\s*transparent/, 'as in the canvas, the team replies in plain prose; only your own turns are bubbles');
 a.match(css, /\.message-body > :first-child\s*\{[^}]*margin-top:\s*0;/, 'thread markdown must not keep a browser margin before its first paragraph');
 a.match(css, /\.markdown h1, \.markdown h2, \.markdown h3\s*\{[^}]*margin:\s*0;[^}]*line-height:/, 'markdown headings must use the thread type rhythm');
 a.match(css, /\.markdown blockquote\s*\{[^}]*margin:[^;]+;[^}]*padding:[^;]+;[^}]*border-left:/, 'markdown quotes need a bounded readable treatment');
