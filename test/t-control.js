@@ -842,8 +842,13 @@ try {
     // before reaching escalateFailure — coder is never itself escalated.
     k.lastBatch.set('coder', { from: 1, to: 2 });
     k.processes.get('coder').emit('error', 'session limit reached, resets tomorrow');
-    await until(() => (k.bus.run(run.id)?.recoveryHistory ?? []).length >= 1);
-    a.equal(k.bus.run(run.id).recoveryHistory.length, 1, "sanity: coder's blip is recorded");
+    // Count only the retry emitted here. Where the real codex CLI is missing or
+    // rejects its arguments (the CI runner), coder's own process can also log an
+    // unresolved failure at the same moment, and that one is not under test.
+    const coderRetries = () => (k.bus.run(run.id)?.recoveryHistory ?? [])
+      .filter((e) => e.name === 'coder' && e.operation === 'transport-retry');
+    await until(() => coderRetries().length >= 1);
+    a.equal(coderRetries().length, 1, "sanity: coder's blip is recorded");
 
     // briefer then fails once, for real, on something unrelated to coder.
     k.processes.get('briefer').emit('error', 'the process crashed unexpectedly');
